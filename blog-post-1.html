@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>从零到上线：我的个人网站制作全记录 · 景-个人简介</title>
+<style>
+  :root {
+    --r-bg: #E8EEF4;      /* 浅蓝灰阅读底 */
+    --r-deep: #3E5C9A;    /* 主界面深蓝：条幅 */
+    --r-blue: #5B7BC0;
+    --r-ink: #2C3542;
+    --r-muted: #6B7A8C;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    background: var(--r-bg);
+    color: var(--r-ink);
+    line-height: 1.9;
+  }
+  a { text-decoration: none; }
+
+  /* 深蓝条幅：返回链接 + 标题区 */
+  .banner {
+    background: linear-gradient(135deg, var(--r-deep) 0%, var(--r-blue) 100%);
+    color: #fff;
+    padding: 18px 24px 34px;
+  }
+  .banner-bar {
+    max-width: 760px; margin: 0 auto;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .banner-bar a {
+    color: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.38);
+    border-radius: 999px;
+    padding: 7px 18px;
+    font-size: 14px;
+    transition: background 0.2s, color 0.2s;
+  }
+  .banner-bar a:hover { background: rgba(255, 255, 255, 0.16); color: #fff; }
+  .banner-inner { max-width: 760px; margin: 26px auto 0; }
+  .r-tag {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 999px;
+    font-size: 13px; padding: 3px 12px;
+    margin-bottom: 12px;
+  }
+  .r-date { font-size: 13.5px; color: rgba(255, 255, 255, 0.78); }
+  .banner-inner h1 { font-size: 27px; line-height: 1.4; margin-top: 8px; }
+
+  /* 正文：白纸卡浮在浅蓝灰底上 */
+  main { max-width: 760px; margin: 26px auto 48px; padding: 0 20px; }
+  .paper {
+    background: #fff;
+    border-radius: 16px;
+    padding: 42px 46px;
+    box-shadow: 0 10px 30px rgba(62, 92, 154, 0.10);
+  }
+  .paper h2 {
+    color: var(--r-deep);
+    font-size: 19.5px;
+    margin: 34px 0 12px;
+    padding-left: 12px;
+    border-left: 4px solid var(--r-blue);
+    line-height: 1.5;
+  }
+  .paper p { margin-bottom: 14px; font-size: 16px; color: var(--r-ink); }
+  .paper a { color: var(--r-blue); text-decoration: underline; }
+  .paper strong { color: var(--r-deep); }
+  .end-note {
+    margin-top: 30px;
+    background: var(--r-bg);
+    border-radius: 12px;
+    padding: 14px 18px;
+    font-size: 14px; color: var(--r-muted);
+  }
+  .paper-foot { text-align: center; margin-top: 22px; }
+  .paper-foot a {
+    display: inline-block;
+    color: var(--r-deep); font-size: 14.5px;
+    border: 1px solid var(--r-blue);
+    border-radius: 999px; padding: 8px 22px;
+    transition: background 0.2s, color 0.2s;
+  }
+  .paper-foot a:hover { background: var(--r-deep); color: #fff; }
+
+  footer {
+    text-align: center;
+    color: var(--r-muted);
+    font-size: 13.5px;
+    padding: 10px 20px 34px;
+  }
+  footer a { color: var(--r-blue); text-decoration: underline; }
+
+  @media (max-width: 560px) {
+    .banner { padding: 14px 18px 26px; }
+    .banner-bar { flex-wrap: wrap; }
+    .banner-bar a { padding: 6px 14px; font-size: 13px; }
+    .banner-inner h1 { font-size: 22px; }
+    .paper { padding: 26px 20px; border-radius: 13px; }
+    main { margin: 18px auto 36px; padding: 0 14px; }
+    .paper p { font-size: 15.5px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="banner">
+  <div class="banner-bar">
+    <a href="index.html">← 回到首页</a>
+    <a href="blog-wall.html">← 返回博客墙</a>
+  </div>
+  <div class="banner-inner">
+    <span class="r-tag">连载中</span>
+    <span class="r-date">2026.11.24 起更 · 12.05 续篇</span>
+    <h1>从零到上线：我的个人网站制作全记录</h1>
+  </div>
+</div>
+
+<main>
+  <div class="paper">
+    <p>收到部门这个任务的时候，我的第一反应是：我一个刚上大一的人，既不会写代码，也没有拿得出手的作品，拿什么做"个人网站"？</p>
+    <p>但真正开始动手之后，我发现思路完全反了——不是我准备好了才能开始，而是开始了才知道要准备什么。</p>
+
+    <h2>第一步是备材料，不是写代码</h2>
+    <p>我先建了一个文件夹，把能代表我的东西都翻了出来：在学的 C 语言笔记、一份写着"AI 新媒体部门成员"的自我介绍。凑不够"成就"也没关系，课程作业和练习项目都算数——重要的是真实。</p>
+
+    <h2>第二步是让 AI 先出方案，而不是直接生成</h2>
+    <p>我把材料发给 WorkBuddy，第一条指令只要求它做三件事：列出内容缺口、给出页面结构、提一套视觉方案，先不写代码。这一步帮我发现了不少漏洞：比如我一开始根本没想清楚博客要写什么，方案一列，反而逼着我想出了第一篇选题——就是你现在读的这篇。</p>
+
+    <h2>第三步才是生成初稿</h2>
+    <p>方案确认后，AI 一次性生成了完整的网站项目。看到自己的一句话介绍变成一个真正能点开、能导航的页面时，还是挺奇妙的。</p>
+
+    <h2>续篇｜三轮修改：丑是改出来的（11.24–12.05）</h2>
+    <p><strong>第一轮，改内容和结构。</strong> 页面里还残留着模板占位文字，作品集只有一项，导航顺序也不合理。这一轮做的事最枯燥但最要紧：删占位、补作品、把简历内容补到和 PDF 一致，导航调整为"首页 → 作品集 → Blog → 简历"。</p>
+    <p><strong>第二轮，改视觉。</strong> 这一轮统一了主色调，作品图片统一成同一比例，字号行距也重新分了层级。新增了页面跳转，改善了原本单线式的读法。</p>
+    <p><strong>第三轮，改功能和适配。</strong> 用手机宽度一检查，发现博客读完找不到返回按钮、简历 PDF 链接点了没反应。这一轮逐个修掉，也是我第一次认真理解"电脑上正常 ≠ 网站做完了"。</p>
+    <p>三轮修改我全都用同一套格式记在飞书文档里：发现什么问题 → 发给 AI 什么指令 → 前后截图 → 实际改了什么 → 还剩什么问题。上一轮剩下的"还剩什么问题"，正好是下一轮要改的清单——<strong>问题是一环扣一环冒出来的，不存在一次改完。</strong></p>
+
+    <h2>续篇｜复盘：三件我记住的事</h2>
+    <p>1. <strong>材料先行。</strong> 内容清单比任何技巧都重要，AI 能生成页面，不能替你想清楚"我是谁、我有什么"。</p>
+    <p>2. <strong>具体反馈代替"再美化一下"。</strong> 指令越具体，修改越有效；得要先自己实践产生自己的思考，才能给出合适的提示词。</p>
+    <p>3. <strong>没有作品，不等于没有内容。</strong> 第一个作品可以是"正在做第一个作品"这件事本身——你现在看到的整个网站就是证据。</p>
+    <p>现在你看到的这个网站，就是这段时间的产出：<a href="https://jing-profile.app.workbuddy.host/?sharecode=7SARO5C2UZ" target="_blank" rel="noopener">景-个人简介</a>。接下来它会一直更新：新的练习、新的课程项目、新的踩坑记录，都会出现在这里。</p>
+
+    <div class="end-note">制作周期：2026.11.19 – 12.05 · 用 WorkBuddy 辅助完成 · 这篇还在连载中，后续进展会继续更新在这里。</div>
+    <div class="paper-foot"><a href="blog-wall.html">← 返回博客墙看更多文章</a></div>
+  </div>
+</main>
+
+<footer>
+  邮箱：<a href="mailto:jingchuran_1028@qq.com">jingchuran_1028@qq.com</a> · © 2026 景-个人简介
+</footer>
+
+</body>
+</html>

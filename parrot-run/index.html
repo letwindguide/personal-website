@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>像素鹦鹉跑酷</title>
+  <style>
+    /* ============ 样式（无任何在线资源） ============ */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #dfe8ee;
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+      padding: 12px;
+    }
+
+    .game-wrap { position: relative; width: 100%; max-width: 840px; }
+
+    canvas#game {
+      display: block;
+      width: 100%;
+      aspect-ratio: 8 / 3;
+      background: #bfe8f2;
+      border: 4px solid #3b3b46;
+      border-radius: 6px;
+    }
+
+    .help-bar { margin-top: 10px; text-align: center; font-size: 13px; color: #55606a; }
+
+    /* ---- 遮罩层通用 ---- */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(20, 24, 30, 0.45);
+    }
+    .overlay.hidden { display: none; }
+
+    /* ---- 初始选择界面 ---- */
+    #menu { background: rgba(238, 244, 249, 0.96); }
+    .menu-card {
+      width: min(94%, 540px);
+      max-height: 100%;
+      overflow: auto;
+      padding: 16px 12px;
+      text-align: center;
+    }
+    .game-title {
+      font-size: 26px;
+      color: #2b2b33;
+      letter-spacing: 4px;
+      margin-bottom: 14px;
+      text-shadow: 2px 2px 0 #c9d4dc;
+    }
+    .sel-section { margin-bottom: 14px; }
+    .sel-label { font-size: 14px; font-weight: bold; color: #45505c; margin-bottom: 8px; }
+    .options { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+    .option {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 8px 6px;
+      min-width: 104px;
+      background: #f2f4f7;
+      border: 3px solid #9aa2ad;
+      border-radius: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .option canvas {
+      image-rendering: pixelated;
+      border: 2px solid #3b3b46;
+      border-radius: 4px;
+      background: #ffffff;
+    }
+    .option span { font-size: 13px; color: #3a424c; }
+    /* 选中态：白底 + 红字标签（红框让位给悬停） */
+    .option.selected {
+      background: #ffffff;
+    }
+    .option.selected span { color: #e5484d; font-weight: bold; }
+
+    /* 红框跟随鼠标：悬停到哪个选项，哪个选项变红框 */
+    .option:hover {
+      border-color: #e5484d;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(229, 72, 77, 0.25);
+    }
+    .option:hover span { color: #e5484d; font-weight: bold; }
+
+    /* ---- 悬停/选中高亮：调暗未选中项，突出当前选项 ---- */
+    .option { position: relative; transition: opacity 0.25s, filter 0.25s; opacity: 0.78; }
+    .option.selected { opacity: 1; }
+    .options:has(.option:hover) .option:not(:hover) { opacity: 0.45; filter: brightness(0.8); }
+    .options:has(.option:hover) .option:hover { opacity: 1; }
+
+    /* ---- 向上漂浮的白色像素光点 ---- */
+    .parti {
+      position: absolute;
+      background: #ffffff;
+      opacity: 0;
+      pointer-events: none;
+      box-shadow: 0 0 4px #ffffff;
+      animation-name: none;
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+    }
+    .option:hover .parti,
+    .option.selected .parti { animation-name: floatUp; }
+    @keyframes floatUp {
+      0%   { transform: translateY(0);    opacity: 0; }
+      15%  {                              opacity: 0.9; }
+      100% { transform: translateY(-48px); opacity: 0; }
+    }
+
+    .btn {
+      padding: 9px 26px;
+      font-size: 15px;
+      font-weight: bold;
+      color: #fdfdf8;
+      background: #e5484d;
+      border: 3px solid #3b3b46;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn:hover { background: #c93a3f; }
+    .btn:active { transform: translateY(2px); }
+    .btn.green { background: #2fa14e; }
+    .btn.green:hover { background: #278a42; }
+
+    #start-btn { margin-top: 4px; }
+    .menu-help { margin-top: 12px; font-size: 13px; color: #55606a; }
+
+    /* ---- 游戏结束卡片 ---- */
+    .card {
+      width: min(80%, 300px);
+      background: #fdfdf8;
+      border: 4px solid #3b3b46;
+      border-radius: 8px;
+      padding: 18px 16px 20px;
+      text-align: center;
+    }
+    .card-title { font-size: 20px; font-weight: bold; color: #2b2b33; letter-spacing: 2px; }
+    .card-sub {
+      margin: 6px 4px 0;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #6b7480;
+    }
+    .card-score {
+      margin: 8px 0 14px;
+      font-size: 34px;
+      font-weight: bold;
+      color: #e5484d;
+      font-family: Consolas, monospace;
+    }
+    .card-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+    /* ---- 暂停按钮 ---- */
+    #pause-btn {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 6px 16px;
+      font-size: 14px;
+      font-weight: bold;
+      color: #fdfdf8;
+      background: rgba(43, 43, 51, 0.75);
+      border: 2px solid #3b3b46;
+      border-radius: 6px;
+      cursor: pointer;
+      z-index: 5;
+    }
+    #pause-btn:hover { background: rgba(43, 43, 51, 0.92); }
+    #pause-btn.hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="game-wrap">
+    <canvas id="game" width="800" height="300"></canvas>
+
+    <!-- 暂停按钮 -->
+    <button id="pause-btn" class="hidden" type="button">暂停</button>
+
+    <!-- 初始选择界面 -->
+    <div id="menu" class="overlay">
+      <div class="menu-card">
+        <h1 class="game-title">像素鹦鹉跑酷</h1>
+
+        <div class="sel-section">
+          <div class="sel-label">选择鹦鹉皮肤</div>
+          <div class="options" id="skin-options">
+            <div class="option selected" data-skin="classic">
+              <canvas width="56" height="44"></canvas><span>何为激情</span>
+            </div>
+            <div class="option" data-skin="justice">
+              <canvas width="56" height="44"></canvas><span>正义使者</span>
+            </div>
+            <div class="option" data-skin="witch">
+              <canvas width="56" height="44"></canvas><span>女巫的奇思</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sel-section">
+          <div class="sel-label">选择地图风格</div>
+          <div class="options" id="map-options">
+            <div class="option selected" data-map="grass">
+              <canvas width="60" height="40"></canvas><span>绿色草原</span>
+            </div>
+            <div class="option" data-map="desert">
+              <canvas width="60" height="40"></canvas><span>沙漠黄昏</span>
+            </div>
+            <div class="option" data-map="snow">
+              <canvas width="60" height="40"></canvas><span>雪地清晨</span>
+            </div>
+          </div>
+        </div>
+
+        <button id="start-btn" class="btn green" type="button">开始游戏</button>
+        <div class="menu-help">操作说明：空格 / 上箭头 跳跃　　下箭头 滑行</div>
+      </div>
+    </div>
+
+    <!-- 暂停界面 -->
+    <div id="pause" class="overlay hidden">
+      <div class="card">
+        <div class="card-title">游戏暂停</div>
+        <div class="card-tip">休息一下，鹦鹉等你回来</div>
+        <div class="card-btns">
+          <button id="resume-btn" class="btn green" type="button">继续游戏</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 游戏结束卡片 -->
+    <div id="overlay" class="overlay hidden">
+      <div class="card">
+        <div class="card-title">鸟生翻车现场</div>
+        <div class="card-sub" id="death-sub">本次起飞，宣布失败</div>
+        <div class="card-score" id="final-score">0</div>
+        <div class="card-btns">
+          <button id="restart-btn" class="btn" type="button">重新起飞</button>
+          <button id="menu-btn" class="btn green" type="button">返回选择界面</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="help-bar">空格 / ↑ 跳跃　　↓ 滑行（躲避低空云）</div>
+  </div>
+
+  <script>
+  /* ============================================================
+   * 像素鹦鹉跑酷（单文件版，Canvas 像素绘制，无外部素材）
+   * 模块划分：配置 / 游戏状态 / 玩家 / 障碍物 / 输入 / 碰撞 /
+   *           渲染 / 界面切换 / 主循环
+   * ============================================================ */
+  (() => {
+    'use strict';
+
+    /* ================= 配置 ================= */
+    const W = 800, H = 300;
+    const GROUND_Y = 250;
+    const GRAVITY = 0.55;
+    const JUMP_V = -11.5;
+    const FAST_FALL = 1.6;
+    const SPEED_START = 4, SPEED_MAX = 9.5, SPEED_INC = 0.0015;
+    const SPAWN_MIN = 300, SPAWN_VAR = 240;
+    const HIT_PAD = 4;
+    const OUTLINE = '#3b3b46';
+
+    // 三种鹦鹉皮肤（Canvas 像素块配色）
+    const SKINS = {
+      classic: { name: '何为激情',   body: '#e5484d', dark: '#b03238', belly: '#f6c1b8', beak: '#f5a623', beakTip: '#d88a12', tail: '#3b6fd4' },
+      justice: { name: '正义使者',   body: '#3b82f6', dark: '#2456b3', belly: '#d6e6fb', beak: '#f5c542', beakTip: '#d19a1e', tail: '#1e3a8a' },
+      witch:   { name: '女巫的奇思', body: '#58b856', dark: '#3e8f40', belly: '#cfeccb', beak: '#8e5bd4', beakTip: '#7448b0', tail: '#7a3fc0' },
+    };
+
+    // 三种地图风格（背景色 / 地面色 / 简单背景元素）
+    const MAPS = {
+      grass:  { name: '绿色草原', sky: '#bfe8f2', hillFar: '#a9d9b3', hillNear: '#8ccf96', ground: '#7ec850', groundDark: '#5ea63a', soil: '#c9a06a', sun: '#ffd873', sunY: 40, sunSize: 24, decor: '#4e8f34', cactus: false, snow: false },
+      desert: { name: '沙漠黄昏', sky: '#f7b96d', hillFar: '#e2a468', hillNear: '#cf8a52', ground: '#e6b877', groundDark: '#cf9c58', soil: '#b98a4e', sun: '#ff7043', sunY: 168, sunSize: 44, decor: '#7a9c4a', cactus: true, snow: false },
+      snow:   { name: '雪地清晨', sky: '#d6e9f5', hillFar: '#e4f0f8', hillNear: '#f0f7fc', ground: '#f4f8fb', groundDark: '#dce8f1', soil: '#bcd0e0', sun: '#fff2c8', sunY: 40, sunSize: 22, decor: '#a9c4d8', cactus: false, snow: true },
+    };
+
+    // 当前选择（默认：经典红鹦鹉 + 绿色草原）
+    let selSkin = 'classic';
+    let selMap = 'grass';
+    let pal = {};   // 运行时生效的配色 = 地图 + 皮肤合并
+
+    /* ================= DOM 与游戏状态 ================= */
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    const menuEl = document.getElementById('menu');
+    const overEl = document.getElementById('overlay');
+    const finalScoreEl = document.getElementById('final-score');
+    const deathSubEl = document.getElementById('death-sub');
+    const pauseBtn = document.getElementById('pause-btn');
+    const pauseEl = document.getElementById('pause');
+
+    const State = { MENU: 'menu', RUNNING: 'running', PAUSED: 'paused', OVER: 'over' };
+    const game = {
+      state: State.MENU,
+      speed: SPEED_START,
+      dist: 0,
+      score: 0,
+      lastSpawnX: 0,
+      nextGap: 400,
+      animT: 0,
+    };
+
+    /* ================= 玩家（鹦鹉） ================= */
+    const player = {
+      x: 70,
+      y: GROUND_Y,
+      vy: 0,
+      w: 42,
+      hStand: 34,
+      hSlide: 20,
+      sliding: false,
+      onGround: true,
+      wingPhase: 0,
+    };
+
+    function playerHeight() { return player.sliding ? player.hSlide : player.hStand; }
+
+    function playerHitbox() {
+      const h = playerHeight();
+      return { x: player.x + HIT_PAD, y: player.y - h + HIT_PAD, w: player.w - HIT_PAD * 2, h: h - HIT_PAD * 2 };
+    }
+
+    function playerJump() {
+      if (game.state !== State.RUNNING) return;
+      if (player.onGround) {
+        player.sliding = false;
+        player.vy = JUMP_V;
+        player.onGround = false;
+      }
+    }
+
+    function playerUpdate(dt) {
+      if (game.state !== State.RUNNING) return;
+      if (!player.onGround) {
+        player.vy += GRAVITY * dt;
+        if (input.down) player.vy += FAST_FALL * dt;
+        player.y += player.vy * dt;
+        if (player.y >= GROUND_Y) {
+          player.y = GROUND_Y;
+          player.vy = 0;
+          player.onGround = true;
+        }
+      }
+      player.sliding = !!(input.down && player.onGround);
+      player.wingPhase += (player.onGround && !player.sliding ? 0.25 : 0.08) * dt;
+    }
+
+    /* ================= 障碍物 ================= */
+    const obstacles = [];
+    const OBSTACLE_DEF = {
+      stump: { w: 26, h: 40 },
+      stone: { w: 34, h: 24 },
+      cloud: { w: 46, h: 22, bottom: 224 },
+    };
+
+    function spawnObstacle() {
+      const r = Math.random();
+      let type;
+      if (r < 0.3) type = 'stump';
+      else if (r < 0.62) type = 'stone';
+      else type = 'cloud';
+      const d = OBSTACLE_DEF[type];
+      obstacles.push({
+        type,
+        x: W + 20,
+        y: type === 'cloud' ? d.bottom - d.h : GROUND_Y - d.h,
+        w: d.w, h: d.h,
+      });
+      game.lastSpawnX = game.dist;
+      game.nextGap = SPAWN_MIN + Math.random() * SPAWN_VAR + game.speed * 15;
+    }
+
+    function obstaclesUpdate(dt) {
+      if (game.state !== State.RUNNING) return;
+      if (game.dist - game.lastSpawnX >= game.nextGap) spawnObstacle();
+      for (let i = obstacles.length - 1; i >= 0; i--) {
+        const o = obstacles[i];
+        o.x -= game.speed * dt;
+        if (o.x + o.w < -20) obstacles.splice(i, 1);
+      }
+    }
+
+    /* ================= 输入 ================= */
+    const input = { down: false };
+
+    document.addEventListener('keydown', (e) => {
+      if (game.state !== State.RUNNING) return;
+      if (e.code === 'Space' || e.code === 'ArrowUp') {
+        e.preventDefault();
+        if (!e.repeat) playerJump();
+      } else if (e.code === 'ArrowDown') {
+        e.preventDefault();
+        input.down = true;
+      }
+    });
+    document.addEventListener('keyup', (e) => {
+      if (e.code === 'ArrowDown') input.down = false;
+    });
+
+    /* ================= 碰撞检测（AABB） ================= */
+    function rectsOverlap(a, b) {
+      return a.x < b.x + b.w && a.x + a.w > b.x &&
+             a.y < b.y + b.h && a.y + a.h > b.y;
+    }
+
+    function checkCollision() {
+      if (game.state !== State.RUNNING) return;
+      const p = playerHitbox();
+      for (const o of obstacles) {
+        const ob = { x: o.x + HIT_PAD, y: o.y + HIT_PAD, w: o.w - HIT_PAD * 2, h: o.h - HIT_PAD * 2 };
+        if (rectsOverlap(p, ob)) { gameOver(o.type); return; }
+      }
+    }
+
+    /* ================= 渲染 ================= */
+    function px(x, y, w, h, color) {
+      ctx.fillStyle = color;
+      ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    }
+
+    function drawSun(cx, cy, s, color) {
+      px(cx - s * 0.5, cy - s * 0.5, s, s, color);
+      px(cx - s * 0.75, cy - s * 0.25, s * 1.5, s * 0.5, color);
+      px(cx - s * 0.25, cy - s * 0.75, s * 0.5, s * 1.5, color);
+    }
+
+    function drawCactus(cx, baseY, color) {
+      px(cx, baseY - 28, 8, 28, color);
+      px(cx - 8, baseY - 20, 8, 4, color);
+      px(cx - 8, baseY - 24, 4, 8, color);
+      px(cx + 8, baseY - 26, 8, 4, color);
+      px(cx + 12, baseY - 30, 4, 8, color);
+    }
+
+    function drawBackground() {
+      px(0, 0, W, H, pal.sky);
+      drawSun(640, pal.sunY, pal.sunSize, pal.sun);
+
+      // 远山（慢速视差）
+      const off1 = (game.dist * 0.25) % 260;
+      ctx.fillStyle = pal.hillFar;
+      for (let i = -1; i < 4; i++) {
+        const bx = i * 260 - off1;
+        drawHill(bx, GROUND_Y, 130, 70);
+        drawHill(bx + 130, GROUND_Y, 130, 45);
+      }
+      // 近丘（快速视差）
+      const off2 = (game.dist * 0.5) % 200;
+      ctx.fillStyle = pal.hillNear;
+      for (let i = -1; i < 5; i++) drawHill(i * 200 - off2, GROUND_Y, 100, 36);
+
+      // 沙漠：远景仙人掌
+      if (pal.cactus) {
+        const offC = (game.dist * 0.45) % 240;
+        for (let i = -1; i < W / 240 + 1; i++) drawCactus(i * 240 - offC, GROUND_Y, pal.decor);
+      }
+
+      // 地面
+      px(0, GROUND_Y, W, H - GROUND_Y, pal.ground);
+      px(0, GROUND_Y, W, 4, pal.groundDark);
+      px(0, GROUND_Y + 26, W, H - GROUND_Y - 26, pal.soil);
+
+      // 地面滚动纹理
+      const off3 = game.dist % 48;
+      for (let i = -1; i < W / 48 + 1; i++) {
+        const dx = i * 48 - off3;
+        px(dx, GROUND_Y + 10, 14, 3, pal.groundDark);
+        px(dx + 26, GROUND_Y + 34, 10, 3, pal.soil);
+      }
+    }
+
+    function drawHill(cx, baseY, halfW, h) {
+      const steps = 5;
+      for (let s = 0; s < steps; s++) {
+        const t = s / steps;
+        const sw = halfW * (1 - t);
+        const sh = h * ((s + 1) / steps);
+        ctx.fillRect(Math.round(cx + halfW - sw), Math.round(baseY - sh), Math.round(sw * 2), Math.ceil(sh) + 1);
+      }
+    }
+
+    // 通用像素鹦鹉绘制（游戏画面与选择界面预览共用）
+    function drawParrotAt(c, x, bottom, skin, sliding, airborne, wingPhase) {
+      const P = (rx, ry, rw, rh, col) => {
+        c.fillStyle = col;
+        c.fillRect(Math.round(rx), Math.round(ry), Math.round(rw), Math.round(rh));
+      };
+
+      if (sliding) {
+        const top = bottom - player.hSlide;
+        P(x - 2, top + 6, 12, 8, skin.tail);
+        P(x + 2, top + 4, 34, 14, skin.body);
+        P(x + 8, top + 10, 20, 8, skin.belly);
+        P(x + 30, top + 2, 4, 5, skin.dark);
+        P(x + 34, top + 6, 10, 6, skin.beak);
+        P(x + 30, top + 6, 4, 4, '#ffffff');
+        P(x + 31, top + 7, 2, 2, OUTLINE);
+        P(x + 8, top + 2, 16, 6, skin.dark);
+        return;
+      }
+
+      const top = bottom - player.hStand;
+      const bob = airborne ? 0 : Math.round(Math.sin(wingPhase * 2) * 1.5);
+      const flap = Math.round(Math.sin(wingPhase * 3) * 3);
+
+      P(x - 4, top + 6 + bob, 10, 8, skin.tail);
+      P(x - 8, top + 8 + bob, 6, 4, skin.tail);
+      P(x + 4, top + 8 + bob, 30, 18, skin.body);
+      P(x + 10, top + 18 + bob, 16, 8, skin.belly);
+      P(x + 22, top + 2 + bob, 4, 7, skin.dark);
+      P(x + 27, top + 0 + bob, 4, 8, skin.dark);
+      P(x + 32, top + 3 + bob, 3, 6, skin.dark);
+      P(x + 32, top + 12 + bob, 10, 6, skin.beak);
+      P(x + 42, top + 14 + bob, 3, 3, skin.beakTip);
+      P(x + 27, top + 10 + bob, 5, 5, '#ffffff');
+      P(x + 29, top + 11 + bob, 3, 3, OUTLINE);
+      const wingY = airborne ? top + 4 + bob : top + 12 + bob + flap;
+      P(x + 10, wingY, 13, 10, skin.dark);
+
+      if (airborne) {
+        P(x + 14, bottom - 6, 5, 5, skin.beak);
+        P(x + 24, bottom - 6, 5, 5, skin.beak);
+      } else {
+        const step = Math.sin(wingPhase * 2) > 0 ? 0 : 3;
+        P(x + 14, bottom - 8 + step, 5, 8, skin.beak);
+        P(x + 24, bottom - 8 - step, 5, 8, skin.beak);
+      }
+    }
+
+    function drawParrot() {
+      drawParrotAt(ctx, player.x, player.y, pal, player.sliding, !player.onGround, player.wingPhase);
+    }
+
+    function drawObstacles() {
+      for (const o of obstacles) {
+        if (o.type === 'stump') {
+          px(o.x, o.y, o.w, o.h, '#8b5a2b');
+          px(o.x, o.y, o.w, 6, '#6e4520');
+          px(o.x + 4, o.y + 2, o.w - 8, 3, '#a97a4a');
+          px(o.x + 2, o.y + 10, 4, o.h - 14, '#6e4520');
+          px(o.x + o.w - 8, o.y + 16, 4, o.h - 20, '#6e4520');
+        } else if (o.type === 'stone') {
+          px(o.x + 4, o.y, o.w - 8, o.h, '#9aa0aa');
+          px(o.x, o.y + 6, o.w, o.h - 6, '#9aa0aa');
+          px(o.x + 8, o.y + 4, 10, 4, '#b6bcc6');
+          px(o.x + 2, o.y + o.h - 6, o.w - 4, 6, '#767c86');
+        } else {
+          px(o.x + 6, o.y, o.w - 12, o.h - 6, '#ffffff');
+          px(o.x, o.y + 6, o.w, o.h - 8, '#ffffff');
+          px(o.x + 4, o.y + o.h - 6, o.w - 8, 4, '#d9e6ee');
+          px(o.x + 12, o.y + 4, 8, 4, '#d9e6ee');
+          px(o.x + 28, o.y + 8, 8, 3, '#d9e6ee');
+        }
+      }
+    }
+
+    // 雪地：飘雪粒子
+    let snowflakes = [];
+    function initSnow() {
+      snowflakes = [];
+      for (let i = 0; i < 40; i++) {
+        snowflakes.push({ x: Math.random() * W, y: Math.random() * GROUND_Y, v: 0.5 + Math.random(), drift: Math.random() * 0.6 });
+      }
+    }
+    function snowUpdate(dt) {
+      if (!pal.snow) return;
+      for (const f of snowflakes) {
+        f.y += f.v * dt;
+        f.x -= (game.speed * 0.25 + f.drift) * dt;
+        if (f.y > GROUND_Y) { f.y = -4; f.x = Math.random() * W; }
+        if (f.x < -4) f.x = W;
+      }
+    }
+    function drawSnow() {
+      if (!pal.snow) return;
+      for (const f of snowflakes) px(f.x, f.y, 2, 2, '#ffffff');
+    }
+
+    function drawHUD() {
+      ctx.font = 'bold 18px Consolas, monospace';
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#2b2b33';
+      ctx.fillText('SCORE ' + String(game.score).padStart(5, '0'), W - 16, 30);
+      ctx.textAlign = 'left';
+    }
+
+    function render() {
+      drawBackground();
+      drawSnow();
+      drawObstacles();
+      drawParrot();
+      drawHUD();
+    }
+
+    /* ================= 界面切换 ================= */
+    function applySelection() {
+      pal = Object.assign({}, MAPS[selMap], SKINS[selSkin], { mapId: selMap, skinId: selSkin });
+    }
+
+    function resetWorld() {
+      game.speed = SPEED_START;
+      game.dist = 0;
+      game.score = 0;
+      game.lastSpawnX = 0;
+      game.nextGap = 400;
+      player.y = GROUND_Y;
+      player.vy = 0;
+      player.sliding = false;
+      player.onGround = true;
+      player.wingPhase = 0;
+      input.down = false;
+      obstacles.length = 0;
+      if (pal.snow) initSnow();
+    }
+
+    /* ================= 失败文案池 ================= */
+    // 主标题固定为「鸟生翻车现场」，副文案按障碍类型池 / 通用池随机抽取
+    const DEATH_TITLE = '鸟生翻车现场';
+    const DEATH_LINES = {
+      stump: [
+        '这树桩明显是碰瓷界的，建议下次绕开。',
+        '你和树桩进行了深入交流，结果树桩赢了。',
+        '鹦鹉：我会飞。树桩：不，你不会。',
+        '树桩获得本局 MVP，你获得一地羽毛。',
+      ],
+      stone: [
+        '石头成精了，专挑你脚底下长。',
+        '这不是障碍物，这是大自然的差评。',
+        '你试图用脸测试石头硬度，测试结果：很硬。',
+        '石头表示：我在这儿躺了八百年，就等你来。',
+        '本次事故原因：石头太石头，鹦鹉太鹦鹉。',
+      ],
+      cloud: [
+        '云：我只是路过。你：我直接穿透。',
+        '低空飞行失败，高空梦想保留。',
+        '这不是滑行，这是给云送快递。',
+        '云朵软绵绵，撞上去照样扣命。',
+      ],
+      general: [
+        '别灰心，鹦鹉只是需要一次重新起跑。',
+        '羽毛可以掉，气势不能丢。',
+        '本次跑酷成绩：给障碍物送了个外卖。',
+        '你不是输了，你只是提前结束了本局表演。',
+        '速度有了，反应还在路上。',
+        '再跑一次，这次让障碍物先紧张。',
+        '失败是成功之母，树桩是失败之父。',
+        '观众表示：飞得很快，停得很突然。',
+        '你的鹦鹉已重启，记忆保留，面子清空。',
+        '没关系，像素世界不记仇，只记分。',
+      ],
+    };
+
+    let lastDeathLine = '';
+    function pickDeathLine(type) {
+      const typePool = DEATH_LINES[type] || [];
+      // 一半概率从撞到的障碍类型专属池抽，一半从通用池抽
+      const pool = (typePool.length > 0 && Math.random() < 0.5) ? typePool : DEATH_LINES.general;
+      let line = pool[Math.floor(Math.random() * pool.length)];
+      if (line === lastDeathLine && pool.length > 1) {
+        line = pool[Math.floor(Math.random() * pool.length)];   // 避免连续两次同一句
+      }
+      lastDeathLine = line;
+      return line;
+    }
+
+    function startRun() {
+      applySelection();
+      resetWorld();
+      game.state = State.RUNNING;
+      menuEl.classList.add('hidden');
+      overEl.classList.add('hidden');
+      pauseEl.classList.add('hidden');
+      pauseBtn.classList.remove('hidden');
+      pauseBtn.textContent = '暂停';
+    }
+
+    function gameOver(type) {
+      game.state = State.OVER;
+      pauseBtn.classList.add('hidden');
+      pauseEl.classList.add('hidden');
+      finalScoreEl.textContent = game.score;
+      deathSubEl.textContent = pickDeathLine(type);
+      overEl.classList.remove('hidden');
+    }
+
+    function backToMenu() {
+      game.state = State.MENU;
+      applySelection();
+      resetWorld();
+      overEl.classList.add('hidden');
+      pauseEl.classList.add('hidden');
+      pauseBtn.classList.add('hidden');
+      menuEl.classList.remove('hidden');
+    }
+
+    // 暂停 / 继续
+    function togglePause() {
+      if (game.state === State.RUNNING) {
+        game.state = State.PAUSED;
+        input.down = false;
+        pauseBtn.textContent = '继续';
+        pauseEl.classList.remove('hidden');
+      } else if (game.state === State.PAUSED) {
+        game.state = State.RUNNING;
+        pauseBtn.textContent = '暂停';
+        pauseEl.classList.add('hidden');
+      }
+    }
+    pauseBtn.addEventListener('click', togglePause);
+    document.getElementById('resume-btn').addEventListener('click', togglePause);
+
+    // 开始 / 重开 / 返回 按钮
+    document.getElementById('start-btn').addEventListener('click', startRun);      // 从选择界面开始
+    document.getElementById('restart-btn').addEventListener('click', startRun);    // 沿用当前选择直接重开
+    document.getElementById('menu-btn').addEventListener('click', backToMenu);     // 返回选择界面
+
+    // 皮肤 / 地图选项：点击高亮选中
+    function bindOptions(containerId, attr, setter) {
+      const box = document.getElementById(containerId);
+      box.querySelectorAll('.option').forEach((el) => {
+        el.addEventListener('click', () => {
+          box.querySelectorAll('.option').forEach((o) => o.classList.remove('selected'));
+          el.classList.add('selected');
+          setter(el.dataset[attr]);
+        });
+      });
+    }
+    bindOptions('skin-options', 'skin', (v) => { selSkin = v; });
+    bindOptions('map-options', 'map', (v) => { selMap = v; });
+
+    // 选择界面预览图（Canvas 像素绘制）
+    function drawSkinPreview(cv, skin) {
+      const c = cv.getContext('2d');
+      c.clearRect(0, 0, cv.width, cv.height);
+      drawParrotAt(c, 7, 40, skin, false, false, 0);
+    }
+    function drawMapPreview(cv, m) {
+      const c = cv.getContext('2d');
+      c.fillStyle = m.sky;        c.fillRect(0, 0, 60, 40);
+      c.fillStyle = m.sun;        c.fillRect(46, 5, 9, 9);
+      c.fillStyle = m.hillFar;    c.fillRect(4, 18, 26, 12); c.fillRect(30, 22, 26, 8);
+      c.fillStyle = m.hillNear;   c.fillRect(18, 24, 20, 6);
+      c.fillStyle = m.ground;     c.fillRect(0, 28, 60, 12);
+      c.fillStyle = m.groundDark; c.fillRect(0, 28, 60, 2);
+      c.fillStyle = m.soil;       c.fillRect(0, 34, 60, 6);
+      if (m.cactus) { c.fillStyle = m.decor; c.fillRect(12, 20, 4, 8); c.fillRect(10, 22, 2, 3); }
+      if (m.snow)   { c.fillStyle = '#ffffff'; c.fillRect(8, 6, 2, 2); c.fillRect(24, 10, 2, 2); c.fillRect(40, 4, 2, 2); }
+    }
+    document.querySelectorAll('#skin-options .option').forEach((el) => drawSkinPreview(el.querySelector('canvas'), SKINS[el.dataset.skin]));
+    document.querySelectorAll('#map-options .option').forEach((el) => drawMapPreview(el.querySelector('canvas'), MAPS[el.dataset.map]));
+
+    // 为每个选项生成向上漂浮的白色像素光点（悬停或选中时启动动画）
+    document.querySelectorAll('.option').forEach((el) => {
+      for (let i = 0; i < 7; i++) {
+        const p = document.createElement('span');
+        p.className = 'parti';
+        const size = 2 + Math.floor(Math.random() * 3);            // 2~4px 像素点
+        p.style.width = size + 'px';
+        p.style.height = size + 'px';
+        p.style.left = (8 + Math.random() * 84) + '%';
+        p.style.bottom = (10 + Math.random() * 20) + '%';
+        p.style.animationDuration = (1.2 + Math.random() * 1.2) + 's';
+        p.style.animationDelay = (Math.random() * 1.8) + 's';
+        el.appendChild(p);
+      }
+    });
+
+    /* ================= 主循环 ================= */
+    let lastTime = performance.now();
+
+    function loop(now) {
+      const dt = Math.min((now - lastTime) / 16.667, 3);
+      lastTime = now;
+
+      if (game.state === State.RUNNING) {
+        game.speed = Math.min(game.speed + SPEED_INC * dt, SPEED_MAX);
+        game.dist += game.speed * dt;
+        game.score = Math.floor(game.dist / 10);
+        snowUpdate(dt);
+      } else if (game.state === State.MENU) {
+        player.wingPhase += 0.05 * dt;   // 选择界面背后鹦鹉轻扇翅膀
+      }
+
+      playerUpdate(dt);
+      obstaclesUpdate(dt);
+      checkCollision();
+      render();
+
+      requestAnimationFrame(loop);
+    }
+
+    // 初始化：应用默认选择并进入选择界面
+    applySelection();
+    resetWorld();
+    game.state = State.MENU;
+    requestAnimationFrame(loop);
+  })();
+  </script>
+</body>
+</html>

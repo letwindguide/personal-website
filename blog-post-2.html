@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>个人网站版本迭代记录 · 景-个人简介</title>
+<style>
+  :root {
+    --r-bg: #E8EEF4;      /* 浅蓝灰阅读底 */
+    --r-deep: #3E5C9A;    /* 主界面深蓝：条幅 */
+    --r-blue: #5B7BC0;
+    --r-ink: #2C3542;
+    --r-muted: #6B7A8C;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    background: var(--r-bg);
+    color: var(--r-ink);
+    line-height: 1.9;
+  }
+  a { text-decoration: none; }
+
+  /* 深蓝条幅：返回链接 + 标题区 */
+  .banner {
+    background: linear-gradient(135deg, var(--r-deep) 0%, var(--r-blue) 100%);
+    color: #fff;
+    padding: 18px 24px 34px;
+  }
+  .banner-bar {
+    max-width: 760px; margin: 0 auto;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .banner-bar a {
+    color: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.38);
+    border-radius: 999px;
+    padding: 7px 18px;
+    font-size: 14px;
+    transition: background 0.2s, color 0.2s;
+  }
+  .banner-bar a:hover { background: rgba(255, 255, 255, 0.16); color: #fff; }
+  .banner-inner { max-width: 760px; margin: 26px auto 0; }
+  .r-tag {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 999px;
+    font-size: 13px; padding: 3px 12px;
+    margin-bottom: 12px;
+  }
+  .r-date { font-size: 13.5px; color: rgba(255, 255, 255, 0.78); }
+  .banner-inner h1 { font-size: 27px; line-height: 1.4; margin-top: 8px; }
+
+  /* 正文：白纸卡浮在浅蓝灰底上 */
+  main { max-width: 760px; margin: 26px auto 48px; padding: 0 20px; }
+  .paper {
+    background: #fff;
+    border-radius: 16px;
+    padding: 42px 46px;
+    box-shadow: 0 10px 30px rgba(62, 92, 154, 0.10);
+  }
+  .paper h2 {
+    color: var(--r-deep);
+    font-size: 19.5px;
+    margin: 34px 0 12px;
+    padding-left: 12px;
+    border-left: 4px solid var(--r-blue);
+    line-height: 1.5;
+  }
+  .paper p { margin-bottom: 14px; font-size: 16px; color: var(--r-ink); }
+  .paper a { color: var(--r-blue); text-decoration: underline; }
+  .paper strong { color: var(--r-deep); }
+  .end-note {
+    margin-top: 30px;
+    background: var(--r-bg);
+    border-radius: 12px;
+    padding: 14px 18px;
+    font-size: 14px; color: var(--r-muted);
+  }
+  .paper-foot { text-align: center; margin-top: 22px; }
+  .paper-foot a {
+    display: inline-block;
+    color: var(--r-deep); font-size: 14.5px;
+    border: 1px solid var(--r-blue);
+    border-radius: 999px; padding: 8px 22px;
+    transition: background 0.2s, color 0.2s;
+  }
+  .paper-foot a:hover { background: var(--r-deep); color: #fff; }
+
+  footer {
+    text-align: center;
+    color: var(--r-muted);
+    font-size: 13.5px;
+    padding: 10px 20px 34px;
+  }
+  footer a { color: var(--r-blue); text-decoration: underline; }
+
+  @media (max-width: 560px) {
+    .banner { padding: 14px 18px 26px; }
+    .banner-bar { flex-wrap: wrap; }
+    .banner-bar a { padding: 6px 14px; font-size: 13px; }
+    .banner-inner h1 { font-size: 22px; }
+    .paper { padding: 26px 20px; border-radius: 13px; }
+    main { margin: 18px auto 36px; padding: 0 14px; }
+    .paper p { font-size: 15.5px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="banner">
+  <div class="banner-bar">
+    <a href="index.html">← 回到首页</a>
+    <a href="blog-wall.html">← 返回博客墙</a>
+  </div>
+  <div class="banner-inner">
+    <span class="r-tag">版本记录</span>
+    <span class="r-date">2026.11.29 – 12.05 更新</span>
+    <h1>个人网站版本迭代记录</h1>
+  </div>
+</div>
+
+<main>
+  <div class="paper">
+    <p>这个网站会一直改下去，所以开了这篇"版本账本"：每一轮改了什么、为什么改，都记在这里。</p>
+
+    <h2>v1.0 · 首次上线（2026.11.26）</h2>
+    <p>从零到能发链接的第一个完整版本：</p>
+    <p>· 五个页面：首页、作品集、Blog、文章页、简历（含可下载的 PDF 版）<br>
+    · 视觉定稿：象牙白主体 + 蓝粉双色指引色（呼应星形头像但不重合）、大圆角卡片<br>
+    · 三样基础动效：头像呼吸光晕、卡片 hover 上浮、滚动淡入（含减动效降级）<br>
+    · 联系方式与部分作品素材暂未公开，占位处理</p>
+
+    <h2>v1.1 · 第一轮修改（2026.11.29）</h2>
+    <p>初稿能打开，但看着乱、跳来跳去也找不到路。这轮先把"浏览体验"捋顺：</p>
+    <p>· "关于我"改版：介绍精简成一句话，指引信息从胶囊字条改成圆角卡片网格，用 GSAP stagger 依次淡入上移（每项延迟 80ms）<br>
+    · 首页两个按钮改成页内平滑滚动锚点，导航点击当前页链接平滑回顶<br>
+    · 灰色斜纹占位卡全部换成毛玻璃卡片，文案改为"更多作品筹备中…"<br>
+    · 首页右下角新增"↑ 回到顶部"悬浮按钮<br>
+    · 文章页左上角改为"← 回到首页"<br>
+    · 作品集新增"用 AI 制作的产物"栏目，第一件上架：《像素鹦鹉跑酷》</p>
+
+    <h2>v1.2 · 第二轮修改（2026.12.03）</h2>
+    <p>作品太少，一划到底的读法看着有点空，也不方便以后往里加东西。这轮给作品单独开了个页面：</p>
+    <p>· 首页"看看我的作品"从页内滚动改为跳转到一个独立的作品墙页面<br>
+    · 作品墙换成侧边栏布局 + 深蓝底 + 白灰辅助色，和首页的圆角卡片风格做出反差，突出图片<br>
+    · 每张作品卡带图片、标题和简短描述，点一下弹出大图和详细说明<br>
+    · 作品墙左上角保留"← 返回首页"，右上角放"切换至关于我"<br>
+    · 真实作品不够，先摆了 3–4 张"未命名新项目 / 筹备中"的空卡片，以后换图就能用<br>
+    · 新增 Blog 墙页面，文章改成卡片式陈列，不再挤在首页一划到底</p>
+
+    <h2>v1.3 · 第三轮修改（2026.12.05）</h2>
+    <p>页面一多，跳来跳去又开始乱，手机上也有点不对劲。这轮专治这些"小毛病"：</p>
+    <p>· 原本单独占一张卡的建站博客，并入连载《从零到上线：我的个人网站制作全记录》<br>
+    · 首页"读我的 Blog"直接跳 Blog 墙；作品墙右上角按钮改成"前往 Blog 墙"<br>
+    · 首页卡片改成可点击交互，点"了解更多"再跳作品墙<br>
+    · C 语言在线练习页面同步到作品墙，封面换成蓝紫渐变底图<br>
+    · Blog 墙卡片鼠标滑过时闪得像灯泡，动效调顺了<br>
+    · 待解决：手机上还有一点展示问题，简历 PDF 偶尔下载不下来，继续跟进</p>
+
+    <h2>后面还会继续改</h2>
+    <p>现在作品还不多，等我把 C 语言笔记、更多练习和踩坑记录一件件补进来，就会有第四轮、第五轮……这篇账本跟着网站一起长大。</p>
+
+    <div class="end-note">这篇会随每次更新追加新版本条目，是网站自己的成长日记。</div>
+    <div class="paper-foot"><a href="blog-wall.html">← 返回博客墙看更多文章</a></div>
+  </div>
+</main>
+
+<footer>
+  邮箱：<a href="mailto:jingchuran_1028@qq.com">jingchuran_1028@qq.com</a> · © 2026 景-个人简介
+</footer>
+
+</body>
+</html>

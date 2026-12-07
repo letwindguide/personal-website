@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>作品集 · 景楚然</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="container nav">
+    <a class="logo" href="index.html"><img src="assets/star.jpg" alt="星形标志">← 回到首页</a>
+    <button class="nav-toggle" aria-label="打开菜单">☰</button>
+    <ul class="nav-links">
+      <li><a href="index.html">首页</a></li>
+      <li><a class="active" href="works.html">作品集</a></li>
+      <li><a href="blog.html">Blog</a></li>
+      <li><a href="resume.html">简历</a></li>
+    </ul>
+  </div>
+</header>
+
+<main class="container">
+  <section class="section">
+    <h1 style="font-size:30px; margin-bottom:8px;">作品集</h1>
+    <p style="color:var(--muted); margin-bottom:32px;">记录我正在做和学的东西。作为大一学生，课程作业和练习项目都算数——重要的是真实。</p>
+
+    <div class="grid">
+      <div class="card work-card">
+        <div class="thumb"><img src="assets/star.jpg" alt="本网站缩略图"></div>
+        <div class="body">
+          <h3>这个网站</h3>
+          <p>我的第一个网站：零基础起步，用 AI 协作完成内容梳理、方案设计与代码生成。从"拿什么做网站"到"先做起来再说"，整个过程记录在 Blog 里。技术栈：纯 HTML + CSS + 少量 JS。</p>
+          <div class="meta">
+            <span class="tag tag-doing">进行中</span>
+            <span class="post-date">2026.11 启动</span>
+          </div>
+          <a href="index.html">访问网站 →</a>
+        </div>
+      </div>
+
+      <div class="card work-card link-card">
+        <div class="thumb invite-thumb">C 语言 · 在线练习</div>
+        <div class="body">
+          <h3>C 语言学习笔记 · 在线练习页</h3>
+          <p>为了日常练习 C 语言，自己构思并用 AI 工具辅助制作的在线网页：极简"毛玻璃"风格；可以直接写代码，一键调用免费在线服务运行（报错也能看出来）；报错的题目可一键存入"错题本"，数据自动保存、下次打开还在；图表统计做题数量和错题类型，方便复习。</p>
+          <div class="meta"><span class="tag tag-doing">已上线</span></div>
+          <a class="card-link" href="c-practice/index.html" rel="noopener" aria-label="打开 C 语言在线练习页">打开练习页 →</a>
+        </div>
+      </div>
+    </div>
+
+    <h2 style="font-size:22px; margin:48px 0 8px;"><img src="assets/star.jpg" alt="" style="width:22px; height:22px; object-fit:contain; mix-blend-mode:multiply; vertical-align:-3px; margin-right:8px;">用 AI 制作的产物</h2>
+    <p style="color:var(--muted); margin-bottom:20px;">和 AI 协作做出的小东西，都会放在这里。</p>
+    <div class="grid">
+      <div class="card work-card link-card">
+        <div class="thumb"><img src="assets/parrot-cover.png" alt="像素鹦鹉跑酷封面"></div>
+        <div class="body">
+          <h3>像素鹦鹉跑酷</h3>
+          <p>和 AI 协作完成的 Canvas 像素跑酷小游戏：单文件实现、无需安装，控制鹦鹉跳过障碍收集金币。</p>
+          <div class="meta"><span class="tag tag-doing">已上线</span></div>
+          <a class="card-link" href="parrot-run/index.html" rel="noopener" aria-label="打开像素鹦鹉跑酷">去玩一局 →</a>
+        </div>
+      </div>
+
+      <div class="card work-card link-card">
+        <div class="thumb"><img src="assets/mystery-cover.jpg" alt="神秘邀请封面"></div>
+        <div class="body">
+          <h3>神秘邀请</h3>
+          <p>一份来自像素鹦鹉的互动邀请页：按提示点一点、看一看，会有小惊喜。单文件实现、点开即玩。</p>
+          <div class="meta"><span class="tag tag-doing">已上线</span></div>
+          <a class="card-link" href="mystery-invite/index.html" rel="noopener" aria-label="打开神秘邀请">拆开邀请 →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:28px; background:var(--pink-soft); border-color:transparent;">
+      <p style="color:#B5677E; font-size:15px;">这块地方以后会慢慢填满：更多课程作业、练习项目、和 AI 协作做出的小东西，都会在这里更新。</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container footer-inner">
+    <span class="footer-brand"><img src="assets/star.jpg" alt="">景-个人简介</span>
+    <span>邮箱：<a href="mailto:jingchuran_1028@qq.com" style="color:inherit; text-decoration:underline;">jingchuran_1028@qq.com</a> · © 2026</span>
+  </div>
+</footer>
+
+<script src="site.js" defer></script>
+
+</body>
+</html>
