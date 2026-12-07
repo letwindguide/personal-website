@@ -1,6 +1,8 @@
 // 全站共享脚本：导航折叠 + 平滑滚动 + 回到顶部 + 滚动淡入
 (function () {
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // 标记 JS 可用：淡入隐藏态只在有 JS 时生效，脚本失效页面也不会空白
+  document.documentElement.classList.add('has-js');
 
   // 导航折叠
   var toggle = document.querySelector('.nav-toggle');
@@ -37,7 +39,7 @@
   }
 
   // 滚动淡入：自动给区块/卡片加 .reveal，进入视口后加 .in
-  var targets = document.querySelectorAll('.section-title, .card, .post-item, .hero .avatar, .hero h1, .hero .intro, .hero-actions');
+  var targets = document.querySelectorAll('.reveal, .section-title, .card, .post-item, .hero .avatar, .hero h1, .hero .intro, .hero-actions, .about-card, .start-card');
   if (!('IntersectionObserver' in window) || reduceMotion || !targets.length) return;
 
   targets.forEach(function (el, i) {
